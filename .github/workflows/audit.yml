@@ -7,8 +7,8 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
       - run: npm install --no-audit --no-fund
@@ -20,10 +20,18 @@ jobs:
             if curl -fsS http://127.0.0.1:4321/ -o /dev/null; then break; fi
             sleep 1
           done
-          npx --yes lighthouse http://127.0.0.1:4321/ --chrome-flags='--headless --no-sandbox' --output=json --output-path=/tmp/lighthouse.json --quiet
+          npx --yes linkinator http://127.0.0.1:4321/ --recurse
+          for run in 1 2 3; do
+            npx --yes lighthouse http://127.0.0.1:4321/ --chrome-flags='--headless --no-sandbox' --output=json --output-path="/tmp/lighthouse-$run.json" --quiet
+          done
           node --input-type=module <<'JS' | tee -a "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from 'node:fs';
-          const { categories } = JSON.parse(readFileSync('/tmp/lighthouse.json', 'utf8'));
-          for (const category of Object.values(categories)) console.log(category.title, Math.round(category.score * 100));
+          const runs = [1, 2, 3].map((n) => JSON.parse(readFileSync('/tmp/lighthouse-' + n + '.json', 'utf8')));
+          for (const [id, category] of Object.entries(runs[0].categories)) {
+            const scores = runs.map((run) => Math.round(run.categories[id].score * 100));
+            console.log('- ' + category.title + ' ' + [...scores].sort((a,b) => a-b)[1] + ' (' + scores.join(', ') + ')');
+          }
+          for (const id of ['first-contentful-paint', 'largest-contentful-paint', 'total-blocking-time', 'cumulative-layout-shift']) {
+            console.log('- ' + id + ' ' + runs.map((run) => run.audits[id].displayValue).join(', '));
+          }
           JS
-          npx --yes linkinator http://127.0.0.1:4321/ --recurse
