@@ -1,0 +1,20 @@
+name: Import Skok Books source
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import the uploaded source bundle
+        run: |
+          set -eu
+          unpacked=$(mktemp -d)
+          unzip -q skok-books.zip -d "$unpacked"
+          rsync -a --exclude='.github/' "$unpacked/skok-books/" ./
+          git rm skok-books.zip
+          git add AGENTS.md design public scripts src
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Import Astro library source'
+          git push origin HEAD:main
