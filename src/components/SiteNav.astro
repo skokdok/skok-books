@@ -1,0 +1,9 @@
+---
+import { url } from '../site';
+const { footer = false } = Astro.props;
+---
+<nav aria-label={footer ? 'Навигация в подвале' : 'Основная навигация'}>
+  <a href={url('#books')}>Книги</a>
+  <a href={url('#authors')}>Об авторах</a>
+  <a href={footer ? '#top' : '#contact'}>{footer ? 'Наверх' : 'Библиотека'}</a>
+</nav>

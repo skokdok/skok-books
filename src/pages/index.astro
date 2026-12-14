@@ -1,0 +1,57 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Cover from '../components/Cover.astro';
+import { absolute, bookPath, description, library, url } from '../site';
+const { authors, books } = await library();
+const profiles = await Promise.all(authors.map(async (author) => ({ author, ...(await render(author)) })));
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': authors.map(({ id, data }) => ({
+    '@type': 'Person', name: data.name, description: data.bio, url: absolute(`#author-${id}`, Astro.site!),
+  })),
+};
+---
+<Base title="Книги Юрия и Юлии Скок" description="Авторская библиотека Юрия и Юлии Скок. «Окна с видом на жизнь», «Сад» и новые книги." schema={schema}>
+  <Hero />
+  <section class="band books" id="books">
+    <div class="wrap">
+      <div class="head">
+        <h2>Наши книги</h2>
+        <p>На полке собраны наши книги. На странице каждой — аннотация и доступные главы.</p>
+      </div>
+      <div class="shelf">
+        {books.map(({ book, author }) => (
+          <article class="book" id={book.id}>
+            <Cover cover={book.data.cover} title={book.data.title} />
+            <div>
+              <p class="who">{author.data.name}</p>
+              <h3>{book.data.title}</h3>
+              <ul class="meta"><li>{book.data.genre}</li><li>{book.data.year}</li></ul>
+              <p>{description(book.body)}</p>
+              <a class="btn" href={url(bookPath(book.id))} aria-label={`О книге «${book.data.title}»`}>О книге</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="band quote" aria-label="О библиотеке">
+    <div class="orn" aria-hidden="true">❦</div>
+    <p class="library-note">У дома и сада есть своё время. Книги дают возможность в нём задержаться.</p>
+  </section>
+  <section class="band" id="authors">
+    <div class="wrap">
+      <div class="head"><h2>Об авторах</h2><p>Пишем каждый своё и читаем друг друга первыми.</p></div>
+      <div class="authors">
+        {profiles.map(({ author, Content }) => (
+          <article class="author" id={`author-${author.id}`}>
+            <div class="mono" aria-hidden="true">{author.data.name[0]}</div>
+            <div><h3>{author.data.name}</h3><Content /></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

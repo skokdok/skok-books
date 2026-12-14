@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../site';
+---
+<Base title="Страница не найдена — Скок книги" description="Эта страница библиотеки недоступна." path="404.html" noindex>
+  <section class="band"><div class="wrap">
+    <h1>Страница не найдена</h1>
+    <p>Вернитесь на главную, чтобы выбрать книгу.</p>
+    <a class="btn main" href={url()}>На главную</a>
+  </div></section>
+</Base>

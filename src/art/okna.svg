@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" role="img" aria-label="Обложка книги «Окна с видом на жизнь»">
+      <rect width="200" height="300" fill="#2f4f6b"/>
+      <rect x="10" y="10" width="180" height="280" fill="none" stroke="#e8b49a" stroke-width="1" opacity=".7"/>
+      <g fill="#24405a"><path d="M38 148v-22a14 14 0 0 1 28 0v22z"/><path d="M84 148v-22a14 14 0 0 1 28 0v22z"/><path d="M130 148v-22a14 14 0 0 1 28 0v22z"/><path d="M38 192v-22a14 14 0 0 1 28 0v22z"/><path d="M84 192v-22a14 14 0 0 1 28 0v22z"/><path d="M130 192v-22a14 14 0 0 1 28 0v22z"/><path d="M38 236v-22a14 14 0 0 1 28 0v22z"/><path d="M84 236v-22a14 14 0 0 1 28 0v22z"/><path d="M130 236v-22a14 14 0 0 1 28 0v22z"/></g>
+      <g fill="#f6d9b8"><path d="M84 192v-22a14 14 0 0 1 28 0v22z"/><path d="M130 148v-22a14 14 0 0 1 28 0v22z" opacity=".85"/><path d="M38 236v-22a14 14 0 0 1 28 0v22z" opacity=".7"/></g>
+      <path d="M98 192v-36M84 176h28" stroke="#2f4f6b" stroke-width="2"/>
+      <text x="100" y="52" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="25" font-weight="600" fill="#f1ebdd">Окна</text>
+      <text x="100" y="76" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-size="16" fill="#f1ebdd">с видом на жизнь</text>
+      <text x="100" y="276" text-anchor="middle" font-family="Manrope,sans-serif" font-size="10" letter-spacing="1" fill="#e8b49a">Юлия Скок</text>
+    </svg>

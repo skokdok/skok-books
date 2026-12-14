@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Книги Юрия и Юлии Скок</title>
+<meta name="claude:search" content="Авторский сайт-библиотека двух писателей, где публикуются их книги. Посетитель видит обложки, читает аннотации и переходит к чтению. Тёмно-зелёная палитра, антиквенные заголовки и иллюстрация арочного окна с видом на сад — современный сайт с оттенком старины, как домашняя библиотека или литературный журнал.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#10261f;--bg2:#163229;--deep:#0b1c17;
+  --ink:#f1ebdd;--mute:#b9c3b4;--line:#2c4a3f;
+  --acc:#e8b49a;--sky1:#f6d9b8;--sky2:#9fc3c9;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --sans:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+:root[data-theme=light]{color-scheme:light;--bg:#f3efe6;--bg2:#e9e4d6;--deep:#10261f;--ink:#13261f;--mute:#4d5d55;--line:#cfc8b6;--acc:#a8553a}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#f3efe6;--bg2:#e9e4d6;--deep:#10261f;--ink:#13261f;--mute:#4d5d55;--line:#cfc8b6;--acc:#a8553a}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+img,svg{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(44px,6.4vw,84px);letter-spacing:-.01em}
+h2{font-size:clamp(34px,4.4vw,52px)}
+h3{font-size:clamp(28px,3vw,38px)}
+p{margin:0 0 1em;max-width:62ch}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(48px,7vw,104px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+
+/* шапка */
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.logo{font-family:var(--serif);font-size:24px;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{font-style:italic;color:var(--acc)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{text-decoration:none;padding:10px 14px;border-radius:999px;font-size:15px;color:var(--mute)}
+nav a:hover,nav a:focus-visible{color:var(--ink);background:var(--bg2)}
+
+/* первый экран */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.hero .lead{font-family:var(--serif);font-style:italic;font-size:clamp(22px,2.2vw,28px);line-height:1.35;color:var(--mute);margin:22px 0 32px;max-width:30ch}
+.rule{display:flex;align-items:center;gap:14px;color:var(--acc);margin-bottom:22px;font-family:var(--serif);font-size:20px;font-style:italic}
+.rule::before,.rule::after{content:"";height:1px;background:currentColor;opacity:.6;flex:0 0 42px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--ink)}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#1a120d}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,nav a:focus-visible,.logo:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.hero figure{margin:0}
+
+/* книги */
+.books{background:var(--bg2)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:clamp(32px,5vw,64px)}
+.head p{color:var(--mute);margin:0;max-width:44ch}
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.book{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:clamp(20px,3vw,36px);align-items:start}
+.cover{aspect-ratio:2/3;border-radius:3px 8px 8px 3px;overflow:hidden;box-shadow:-6px 0 0 -2px rgba(0,0,0,.25) inset,0 22px 40px -18px rgba(0,0,0,.6);transition:transform .35s}
+.book:hover .cover{transform:translateY(-6px) rotate(-1deg)}
+.who{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--acc);margin:0 0 8px}
+.book h3{margin-bottom:16px}
+.book p{color:var(--mute)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px;padding:0;list-style:none}
+.meta li{font-size:13px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);opacity:.8;margin-top:28px}
+
+/* цитата */
+.quote{background:var(--deep);color:#f1ebdd;text-align:center}
+.quote blockquote{margin:0 auto;max-width:28ch;font-family:var(--serif);font-style:italic;font-size:clamp(30px,4vw,48px);line-height:1.2}
+.quote .orn{color:#e8b49a;font-size:28px;margin-bottom:18px;font-family:var(--serif)}
+
+/* авторы */
+.authors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.author{border-top:1px solid var(--line);padding-top:28px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:24px}
+.mono{width:96px;height:96px;border-radius:50% 50% 8px 8px;background:var(--bg2);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--serif);font-size:40px;font-style:italic;color:var(--acc)}
+.author h3{font-size:32px;margin-bottom:10px}
+.author p{color:var(--mute)}
+
+/* подвал */
+footer{background:var(--deep);color:#b9c3b4;border-top:1px solid #2c4a3f}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
+footer .logo{color:#f1ebdd}
+footer nav a{color:#b9c3b4}
+footer nav a:hover{background:#163229;color:#f1ebdd}
+footer small{font-size:14px}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .hero figure{max-width:520px;width:100%;margin:0 auto}
+  .shelf,.authors{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .book{grid-template-columns:minmax(0,130px) minmax(0,1fr)}
+  .author{grid-template-columns:1fr}
+  nav a{padding:10px 10px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cover{transition:none}.book:hover .cover{transform:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top">Скок <i>книги</i></a>
+    <nav>
+      <a href="#books">Книги</a>
+      <a href="#authors">Об авторах</a>
+      <a href="#contact">Контакты</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="band">
+  <div class="wrap hero">
+    <div>
+      <div class="rule">домашняя библиотека</div>
+      <h1>Юрий и&nbsp;Юлия Скок</h1>
+      <p class="lead">Здесь мы публикуем наши книги — о&nbsp;доме, о&nbsp;саде, о&nbsp;жизни, которую видно из&nbsp;окна.</p>
+      <div class="btns">
+        <a class="btn main" href="#books">Смотреть книги</a>
+        <a class="btn" href="#authors">Об авторах</a>
+      </div>
+    </div>
+    <figure aria-label="Арочное окно с видом на сад, на подоконнике две книги">
+      <svg viewBox="0 0 480 560" role="img" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc3c9"/><stop offset="1" stop-color="#f6d9b8"/></linearGradient>
+          <linearGradient id="frame" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a3f2c"/><stop offset="1" stop-color="#7a5a40"/></linearGradient>
+          <clipPath id="arch"><path d="M88 470V210a152 152 0 0 1 304 0v260z"/></clipPath>
+        </defs>
+        <!-- стена -->
+        <rect x="0" y="0" width="480" height="560" rx="6" fill="#1b3a30"/>
+        <path d="M60 500V206a180 180 0 0 1 360 0v294z" fill="#234a3d"/>
+        <!-- вид за окном -->
+        <g clip-path="url(#arch)">
+          <rect x="80" y="40" width="320" height="440" fill="url(#sky)"/>
+          <circle cx="300" cy="250" r="34" fill="#fbe7c8"/>
+          <path d="M80 330q70-40 140-14t180-20v200H80z" fill="#8fb3a6"/>
+          <path d="M80 370q90-30 170-6t150-10v180H80z" fill="#5f8f78"/>
+          <path d="M80 410q120-26 320 0v80H80z" fill="#3f6f58"/>
+          <!-- дорожка -->
+          <path d="M226 470q8-40 20-62q6-10 14-10q-10 30-6 72z" fill="#e6cfa6"/>
+          <!-- яблоня -->
+          <rect x="140" y="320" width="10" height="70" fill="#4a3426"/>
+          <circle cx="145" cy="300" r="44" fill="#2f5f48"/>
+          <circle cx="118" cy="318" r="28" fill="#346a50"/>
+          <circle cx="170" cy="316" r="30" fill="#29563f"/>
+          <g fill="#e8b49a"><circle cx="128" cy="300" r="5"/><circle cx="160" cy="288" r="5"/><circle cx="150" cy="322" r="5"/><circle cx="176" cy="320" r="4"/><circle cx="114" cy="326" r="4"/></g>
+          <!-- кипарисы вдали -->
+          <path d="M330 360q8-60 14-60t12 60z" fill="#3a6b55"/>
+          <path d="M352 366q6-44 11-44t10 44z" fill="#4a7c63"/>
+          <!-- птицы -->
+          <path d="M200 150q8-6 14 0q6-6 14 0" stroke="#4a5a55" stroke-width="2" fill="none"/>
+          <path d="M238 176q6-4 10 0q4-4 10 0" stroke="#4a5a55" stroke-width="2" fill="none"/>
+        </g>
+        <!-- переплёт -->
+        <path d="M88 470V210a152 152 0 0 1 304 0v260" fill="none" stroke="url(#frame)" stroke-width="14"/>
+        <path d="M240 58v412M88 300h304" stroke="#6b4d36" stroke-width="8"/>
+        <path d="M240 58v412M88 300h304" stroke="#8a6a4e" stroke-width="2"/>
+        <!-- подоконник -->
+        <rect x="52" y="470" width="376" height="22" rx="3" fill="#7a5a40"/>
+        <rect x="52" y="470" width="376" height="5" rx="2" fill="#9a7856"/>
+        <rect x="60" y="492" width="360" height="12" fill="#3b2a1e"/>
+        <!-- книги на подоконнике -->
+        <rect x="110" y="446" width="120" height="24" rx="2" fill="#2f4f6b"/>
+        <rect x="110" y="446" width="120" height="4" fill="#f1ebdd" opacity=".5"/>
+        <rect x="120" y="422" width="102" height="24" rx="2" fill="#2f6a4c"/>
+        <rect x="120" y="422" width="102" height="4" fill="#f1ebdd" opacity=".5"/>
+        <rect x="138" y="430" width="50" height="3" fill="#e8b49a"/>
+        <rect x="126" y="454" width="60" height="3" fill="#e8b49a"/>
+        <!-- горшок с цветком -->
+        <path d="M318 470l-8-38h52l-8 38z" fill="#b8674a"/>
+        <rect x="306" y="426" width="60" height="9" rx="2" fill="#cf7c5d"/>
+        <path d="M336 426c-2-24-20-30-26-44c16 4 24 14 26 26c2-16 10-30 26-36c-6 16-20 26-26 54" fill="#4c8a63"/>
+        <circle cx="336" cy="378" r="9" fill="#e8b49a"/><circle cx="336" cy="378" r="3.5" fill="#f6d9b8"/>
+        <!-- тень от рамы -->
+        <rect x="0" y="504" width="480" height="56" fill="#132c24"/>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<section class="band books" id="books">
+  <div class="wrap">
+    <div class="head">
+      <h2>Наши книги</h2>
+      <p>Две книги — два взгляда на одну жизнь. Новые будут появляться здесь по мере написания.</p>
+    </div>
+    <div class="shelf" id="shelf"></div>
+    <p class="note">Аннотации — текст-пример, его заменим вашими описаниями.</p>
+  </div>
+</section>
+
+<section class="band quote">
+  <div class="orn">❦</div>
+  <blockquote>Книга — это окно, которое открывается в&nbsp;сад чужой души.</blockquote>
+</section>
+
+<section class="band" id="authors">
+  <div class="wrap">
+    <div class="head">
+      <h2>Об авторах</h2>
+      <p>Пишем каждый своё — и читаем друг друга первыми.</p>
+    </div>
+    <div class="authors">
+      <article class="author">
+        <div class="mono">Ю</div>
+        <div>
+          <h3>Юлия Скок</h3>
+          <p>Автор книги «Окна с видом на жизнь». Здесь будет несколько слов о Юлии: откуда она, о чём пишет и почему.</p>
+        </div>
+      </article>
+      <article class="author">
+        <div class="mono">Ю</div>
+        <div>
+          <h3>Юрий Скок</h3>
+          <p>Автор книги «Сад». Здесь будет несколько слов о Юрии: откуда он, о чём пишет и почему.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band" id="contact">
+  <div class="wrap">
+    <div>
+      <a class="logo" href="#top">Скок <i>книги</i></a>
+      <small>© 2026 Юрий и Юлия Скок. Все права на тексты принадлежат авторам.</small>
+    </div>
+    <nav>
+      <a href="#books">Книги</a>
+      <a href="#authors">Об авторах</a>
+      <a href="#top">Наверх</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+{
+  const covers = {
+    okna: `<svg viewBox="0 0 200 300" role="img" aria-label="Обложка книги «Окна с видом на жизнь»">
+      <rect width="200" height="300" fill="#2f4f6b"/>
+      <rect x="10" y="10" width="180" height="280" fill="none" stroke="#e8b49a" stroke-width="1" opacity=".7"/>
+      <g fill="#24405a">${[0,1,2].map(r=>[0,1,2].map(c=>`<path d="M${38+c*46} ${148+r*44}v-22a14 14 0 0 1 28 0v22z"/>`).join('')).join('')}</g>
+      <g fill="#f6d9b8"><path d="M84 192v-22a14 14 0 0 1 28 0v22z"/><path d="M130 148v-22a14 14 0 0 1 28 0v22z" opacity=".85"/><path d="M38 236v-22a14 14 0 0 1 28 0v22z" opacity=".7"/></g>
+      <path d="M98 192v-36M84 176h28" stroke="#2f4f6b" stroke-width="2"/>
+      <text x="100" y="52" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="25" font-weight="600" fill="#f1ebdd">Окна</text>
+      <text x="100" y="76" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-size="16" fill="#f1ebdd">с видом на жизнь</text>
+      <text x="100" y="276" text-anchor="middle" font-family="Manrope,sans-serif" font-size="10" letter-spacing="1" fill="#e8b49a">Юлия Скок</text>
+    </svg>`,
+    sad: `<svg viewBox="0 0 200 300" role="img" aria-label="Обложка книги «Сад»">
+      <rect width="200" height="300" fill="#2f6a4c"/>
+      <rect x="10" y="10" width="180" height="280" fill="none" stroke="#e8b49a" stroke-width="1" opacity=".7"/>
+      <path d="M40 262V160a60 60 0 0 1 120 0v102" fill="#24553c" stroke="#e8b49a" stroke-width="1.5"/>
+      <path d="M100 262v-60" stroke="#5a3f2c" stroke-width="6"/>
+      <path d="M100 222q-20-8-30-24M100 212q18-6 28-22" stroke="#5a3f2c" stroke-width="3" fill="none"/>
+      <circle cx="100" cy="176" r="34" fill="#3f8a60"/><circle cx="76" cy="192" r="20" fill="#357a54"/><circle cx="126" cy="190" r="22" fill="#47956a"/>
+      <g fill="#e8b49a"><circle cx="88" cy="170" r="4"/><circle cx="112" cy="162" r="4"/><circle cx="104" cy="190" r="4"/><circle cx="128" cy="194" r="3.5"/><circle cx="74" cy="196" r="3.5"/></g>
+      <path d="M40 262h120" stroke="#e8b49a" stroke-width="1.5"/>
+      <text x="100" y="66" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="40" font-weight="600" fill="#f1ebdd">Сад</text>
+      <text x="100" y="282" text-anchor="middle" font-family="Manrope,sans-serif" font-size="10" letter-spacing="1" fill="#e8b49a">Юрий Скок</text>
+    </svg>`
+  };
+
+  const books = [
+    { id:'okna', who:'Юлия Скок', title:'Окна с видом на жизнь',
+      text:'Истории, подсмотренные из окон: за каждым — своя жизнь, свои радости и тревоги. Книга о том, как много можно увидеть, если просто остановиться и посмотреть.',
+      tags:['Проза','2026'] },
+    { id:'sad', who:'Юрий Скок', title:'Сад',
+      text:'Книга о саде, который растёт вместе с человеком: о терпении, времени и о том, что всё настоящее вырастает медленно.',
+      tags:['Проза','2026'] }
+  ];
+
+  document.getElementById('shelf').innerHTML = books.map(b => `
+    <article class="book" id="${b.id}">
+      <div class="cover">${covers[b.id]}</div>
+      <div>
+        <p class="who">${b.who}</p>
+        <h3>${b.title}</h3>
+        <ul class="meta">${b.tags.map(t=>`<li>${t}</li>`).join('')}</ul>
+        <p>${b.text}</p>
+        <span class="btn">Текст скоро появится</span>
+      </div>
+    </article>`).join('');
+}
+</script>
+</body>
+</html>

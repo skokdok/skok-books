@@ -1,0 +1,38 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import { bookPath, description, library, url } from '../../../site';
+export async function getStaticPaths() {
+  const { books } = await library();
+  return books.flatMap(({ book, author, chapters }) => chapters.map((chapter, index) => ({
+    params: { book: book.id, chapter: chapter.id.split('/')[1] },
+    props: { book, author, chapter, previous: chapters[index - 1], next: chapters[index + 1] },
+  })));
+}
+const { book, author, chapter, previous, next } = Astro.props;
+const { Content } = await render(chapter);
+const path = bookPath(chapter.id);
+---
+<Base title={`${chapter.data.title} — ${book.data.title}`} description={chapter.data.description || description(chapter.body)} path={path} image={`og/${book.id}.png`}>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <article class="band">
+    <div class="reading" data-reader-book={book.id} data-reader-path={url(path)}>
+      <p class="who">{author.data.name} · {book.data.title}</p>
+      <h1>{chapter.data.title}</h1>
+      <div class="chapter-text"><Content /></div>
+      <nav class="chapter-nav" aria-label="Навигация по главам">
+        {previous && <a href={url(bookPath(previous.id))}>← Предыдущая глава</a>}
+        <a href={url(bookPath(book.id) + '#contents')}>Оглавление</a>
+        {next && <a href={url(bookPath(next.id))}>Следующая глава →</a>}
+      </nav>
+    </div>
+  </article>
+</Base>
+<script>
+const reader = document.querySelector<HTMLElement>('[data-reader-book]');
+if (reader?.dataset.readerBook && reader.dataset.readerPath) {
+  try {
+    localStorage.setItem('skok-books:' + reader.dataset.readerBook, reader.dataset.readerPath);
+  } catch {}
+}
+</script>

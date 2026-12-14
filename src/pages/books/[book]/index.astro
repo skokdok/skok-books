@@ -1,0 +1,65 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Cover from '../../../components/Cover.astro';
+import { absolute, bookPath, description, library, url } from '../../../site';
+export async function getStaticPaths() {
+  const { books } = await library();
+  return books.map((entry) => ({ params: { book: entry.book.id }, props: entry }));
+}
+const { book, author, chapters } = Astro.props;
+const { Content } = await render(book);
+const path = bookPath(book.id);
+const image = `og/${book.id}.png`;
+const pdf = book.data.status === 'published' && book.data.pdf;
+const summary = description(book.body);
+const schema = {
+  '@context': 'https://schema.org', '@type': 'Book', name: book.data.title,
+  author: { '@type': 'Person', name: author.data.name, url: absolute(`#author-${author.id}`, Astro.site!) },
+  description: summary, genre: book.data.genre, inLanguage: 'ru',
+  datePublished: book.data.status === 'published' ? String(book.data.year) : undefined,
+  url: absolute(path, Astro.site!), image: absolute(image, Astro.site!),
+};
+---
+<Base title={`${book.data.title} — ${author.data.name}`} description={summary} path={path} image={image} schema={schema}>
+  <section class="band">
+    <div class="wrap book-detail">
+      <Cover cover={book.data.cover} title={book.data.title} />
+      <div>
+        <p class="who">{author.data.name}</p>
+        <h1>{book.data.title}</h1>
+        <ul class="meta"><li>{book.data.genre}</li><li>{book.data.year}</li></ul>
+        <Content />
+        <div class="btns">
+          {chapters.length > 0 && <a class="btn main" href={url(bookPath(chapters[0].id))}>Начать читать</a>}
+          {pdf && <a class="btn" href={url(pdf)}>Скачать PDF</a>}
+        </div>
+        {chapters.length === 0 && !pdf && <p class="availability">Текст скоро появится</p>}
+      </div>
+    </div>
+    {chapters.length > 0 && (
+      <section class="wrap contents" id="contents" data-reading-book={book.id}>
+        <h2>Оглавление</h2>
+        <p id="resume-reading" hidden><a class="btn">Продолжить чтение</a></p>
+        <ol>
+          {chapters.map((entry) => <li><a data-chapter href={url(bookPath(entry.id))}>{entry.data.title}</a></li>)}
+        </ol>
+      </section>
+    )}
+  </section>
+</Base>
+<script>
+const contents = document.querySelector<HTMLElement>('[data-reading-book]');
+if (contents) {
+  try {
+    const last = localStorage.getItem('skok-books:' + contents.dataset.readingBook);
+    const chapter = [...contents.querySelectorAll<HTMLAnchorElement>('[data-chapter]')].find((link) => link.getAttribute('href') === last);
+    const resume = contents.querySelector<HTMLElement>('#resume-reading');
+    const link = resume?.querySelector('a');
+    if (chapter && resume && link) {
+      link.href = chapter.href;
+      resume.hidden = false;
+    }
+  } catch {}
+}
+</script>

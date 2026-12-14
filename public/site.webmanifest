@@ -1,0 +1,13 @@
+{
+  "name": "Книги Юрия и Юлии Скок",
+  "short_name": "Скок книги",
+  "lang": "ru",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#10261f",
+  "theme_color": "#10261f",
+  "icons": [
+    {"src":"favicon.svg","sizes":"any","type":"image/svg+xml"},
+    {"src":"apple-touch-icon.png","sizes":"180x180","type":"image/png"}
+  ]
+}

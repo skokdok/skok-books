@@ -1,0 +1,64 @@
+---
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/cormorant-garamond/cyrillic-600.css';
+import '@fontsource/cormorant-garamond/latin-500-italic.css';
+import '@fontsource/cormorant-garamond/cyrillic-500-italic.css';
+import '@fontsource/manrope/latin-400.css';
+import '@fontsource/manrope/cyrillic-400.css';
+import '@fontsource/manrope/latin-600.css';
+import '@fontsource/manrope/cyrillic-600.css';
+import '../styles/site.css';
+import SiteNav from '../components/SiteNav.astro';
+import { absolute, url } from '../site';
+const { title, description, path = '', image = 'og/home.png', schema, noindex = false } = Astro.props;
+const canonical = absolute(path, Astro.site!);
+const ogImage = absolute(image, Astro.site!);
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content="Обложки книг Юрия и Юлии Скок" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="alternate icon" href={url('favicon.ico')} />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
+    <link rel="manifest" href={url('site.webmanifest')} />
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />}
+  </head>
+  <body id="top">
+    <header>
+      <div class="wrap">
+        <a class="logo" href={url()}>Скок <i>книги</i></a>
+        <SiteNav />
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="band" id="contact">
+      <div class="wrap">
+        <div>
+          <a class="logo" href={url()}>Скок <i>книги</i></a>
+          <small>© 2026 Юрий и Юлия Скок. Все права на тексты принадлежат авторам.</small>
+        </div>
+        <SiteNav footer />
+      </div>
+    </footer>
+  </body>
+</html>

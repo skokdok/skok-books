@@ -1,0 +1,10 @@
+---
+import okna from '../art/okna.svg?raw';
+import sad from '../art/sad.svg?raw';
+import { url } from '../site';
+const { cover, title } = Astro.props;
+const original = cover === 'okna' ? okna : cover === 'sad' ? sad : null;
+---
+<div class="cover">
+  {original ? <Fragment set:html={original} /> : <img src={url(cover)} alt={`Обложка книги «${title}»`} width="200" height="300" />}
+</div>

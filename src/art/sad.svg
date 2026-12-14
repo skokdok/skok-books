@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" role="img" aria-label="Обложка книги «Сад»">
+      <rect width="200" height="300" fill="#2f6a4c"/>
+      <rect x="10" y="10" width="180" height="280" fill="none" stroke="#e8b49a" stroke-width="1" opacity=".7"/>
+      <path d="M40 262V160a60 60 0 0 1 120 0v102" fill="#24553c" stroke="#e8b49a" stroke-width="1.5"/>
+      <path d="M100 262v-60" stroke="#5a3f2c" stroke-width="6"/>
+      <path d="M100 222q-20-8-30-24M100 212q18-6 28-22" stroke="#5a3f2c" stroke-width="3" fill="none"/>
+      <circle cx="100" cy="176" r="34" fill="#3f8a60"/><circle cx="76" cy="192" r="20" fill="#357a54"/><circle cx="126" cy="190" r="22" fill="#47956a"/>
+      <g fill="#e8b49a"><circle cx="88" cy="170" r="4"/><circle cx="112" cy="162" r="4"/><circle cx="104" cy="190" r="4"/><circle cx="128" cy="194" r="3.5"/><circle cx="74" cy="196" r="3.5"/></g>
+      <path d="M40 262h120" stroke="#e8b49a" stroke-width="1.5"/>
+      <text x="100" y="66" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="40" font-weight="600" fill="#f1ebdd">Сад</text>
+      <text x="100" y="282" text-anchor="middle" font-family="Manrope,sans-serif" font-size="10" letter-spacing="1" fill="#e8b49a">Юрий Скок</text>
+    </svg>
