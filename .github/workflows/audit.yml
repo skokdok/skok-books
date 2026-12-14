@@ -1,0 +1,29 @@
+name: Проверить библиотеку
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - name: Check links and mobile Lighthouse scores
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4321 >/tmp/skok-preview.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4321/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          npx --yes lighthouse http://127.0.0.1:4321/ --chrome-flags='--headless --no-sandbox' --output=json --output-path=/tmp/lighthouse.json --quiet
+          node --input-type=module <<'JS' | tee -a "$GITHUB_STEP_SUMMARY"
+          import { readFileSync } from 'node:fs';
+          const { categories } = JSON.parse(readFileSync('/tmp/lighthouse.json', 'utf8'));
+          for (const category of Object.values(categories)) console.log(category.title, Math.round(category.score * 100));
+          JS
+          npx --yes linkinator http://127.0.0.1:4321/ --recurse
