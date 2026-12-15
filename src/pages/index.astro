@@ -3,8 +3,9 @@ import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Cover from '../components/Cover.astro';
-import { absolute, bookPath, description, library, url } from '../site';
+import { absolute, bookPath, library, url } from '../site';
 const { authors, books } = await library();
+const shelf = await Promise.all(books.map(async (entry) => ({ ...entry, ...(await render(entry.book)) })));
 const profiles = await Promise.all(authors.map(async (author) => ({ author, ...(await render(author)) })));
 const schema = {
   '@context': 'https://schema.org',
@@ -15,21 +16,20 @@ const schema = {
 ---
 <Base title="Книги Юрия и Юлии Скок" description="Авторская библиотека Юрия и Юлии Скок. «Окна с видом на жизнь», «Сад» и новые книги." schema={schema}>
   <Hero />
-  <section class="band books" id="books">
+  <section class="band books library-shelf" id="books" aria-labelledby="books-title">
     <div class="wrap">
       <div class="head">
-        <h2>Наши книги</h2>
-        <p>На полке собраны наши книги. На странице каждой — аннотация и доступные главы.</p>
+        <h2 id="books-title">Наши книги</h2>
       </div>
-      <div class="shelf">
-        {books.map(({ book, author }) => (
-          <article class="book" id={book.id}>
+      <div class="library-list">
+        {shelf.map(({ book, author, Content }) => (
+          <article class="library-book" id={book.id}>
             <Cover cover={book.data.cover} title={book.data.title} />
             <div>
               <p class="who">{author.data.name}</p>
               <h3>{book.data.title}</h3>
               <ul class="meta"><li>{book.data.genre}</li><li>{book.data.year}</li></ul>
-              <p>{description(book.body)}</p>
+              <div class="library-annotation"><Content /></div>
               <div class="btns">
                 {book.data.status === 'published' && book.data.epub && (
                   <a class="btn main" href={url(book.data.epub)} download data-book-download="EPUB" data-book-title={book.data.title}>Скачать EPUB</a>
@@ -46,13 +46,9 @@ const schema = {
       </div>
     </div>
   </section>
-  <section class="band quote" aria-label="О библиотеке">
-    <div class="orn" aria-hidden="true">❦</div>
-    <p class="library-note">У дома и сада есть своё время. Книги дают возможность в нём задержаться.</p>
-  </section>
-  <section class="band" id="authors">
+  <section class="band library-authors" id="authors" aria-labelledby="authors-title">
     <div class="wrap">
-      <div class="head"><h2>Об авторах</h2><p>Пишем каждый своё и читаем друг друга первыми.</p></div>
+      <div class="head"><h2 id="authors-title">Об авторах</h2></div>
       <div class="authors">
         {profiles.map(({ author, Content }) => (
           <article class="author" id={`author-${author.id}`}>
@@ -64,3 +60,38 @@ const schema = {
     </div>
   </section>
 </Base>
+
+<style>
+  .library-shelf > .wrap, .library-authors > .wrap { max-width: 1120px; }
+  .library-shelf .head, .library-authors .head { margin-bottom: clamp(1.5rem, 3.4vw, 2.75rem); }
+  .library-shelf .head h2, .library-authors .head h2 { font-size: clamp(2.25rem, 4.2vw, 3.5rem); letter-spacing: -.025em; }
+  .library-shelf { padding-block: clamp(2.5rem, 6vw, 5.5rem); }
+  .library-list { display: grid; gap: clamp(1.15rem, 3vw, 2rem); }
+  .library-book {
+    display: grid;
+    grid-template-columns: minmax(0, 235px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1.25rem, 5vw, 4rem);
+    padding: clamp(1.2rem, 4vw, 2.5rem);
+    border: 1px solid var(--line);
+    border-radius: 1.15rem;
+    background: var(--bg);
+  }
+  .library-book :global(.cover) { width: 100%; }
+  .library-book h3 { font-size: clamp(1.9rem, 4vw, 3rem); letter-spacing: -.035em; margin: 0 0 .7rem; }
+  .library-book .who { margin-bottom: .25rem; }
+  .library-annotation { max-width: 65ch; }
+  .library-annotation :global(p) { margin: 0 0 .9rem; line-height: 1.7; }
+  .library-annotation :global(p:last-child) { margin-bottom: 0; }
+  .library-book .btns { margin-top: 1.5rem; gap: .5rem; }
+  .library-book .btn { padding-inline: 1rem; }
+  .library-authors { border-top: 1px solid var(--line); }
+  .library-authors .author { padding-block: 1.5rem; }
+  @media (max-width: 800px) {
+    .library-book { grid-template-columns: minmax(0, 160px) minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .library-book { grid-template-columns: 1fr; }
+    .library-book :global(.cover) { max-width: 155px; }
+  }
+</style>
