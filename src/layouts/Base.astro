@@ -60,5 +60,102 @@ const ogImage = absolute(image, Astro.site!);
         <SiteNav footer />
       </div>
     </footer>
+    <dialog id="download-dialog" aria-labelledby="download-heading">
+      <form id="download-form" method="dialog">
+        <h2 id="download-heading">Скачать книгу</h2>
+        <p id="download-book"></p>
+        <label for="download-email">Email (необязательно)</label>
+        <input type="email" id="download-email" maxlength="254" autocomplete="email" aria-describedby="download-note" />
+        <p id="download-note">Если укажете email, авторы увидят его в журнале скачиваний. Поле можно оставить пустым.</p>
+        <p id="download-status" role="status" hidden></p>
+        <div class="btns">
+          <button type="submit" class="btn main" id="download-submit">Скачать</button>
+          <button type="button" class="btn" id="download-cancel">Отмена</button>
+        </div>
+        <a id="download-fallback" hidden download>Скачать напрямую</a>
+      </form>
+    </dialog>
+    <style>
+      #download-dialog { width: min(92vw, 32rem); padding: 1.5rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--bg); color: var(--ink); }
+      #download-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+      #download-dialog h2 { font-size: 2rem; margin-block-end: .65rem; }
+      #download-dialog label { display: block; margin-bottom: .25rem; }
+      #download-dialog input { width: 100%; padding: .65rem; font: inherit; color: inherit; background: var(--bg2); border: 1px solid var(--mute); border-radius: .4rem; }
+      #download-note { color: var(--mute); font-size: .875rem; margin-block: .5rem 1rem; }
+      #download-dialog button { cursor: pointer; font-family: inherit; background-color: transparent; color: inherit; }
+      #download-dialog button.main { background: var(--acc); color: #14231b; }
+      #download-fallback:not([hidden]) { display: inline-block; margin-top: .75rem; }
+    </style>
+    <script>
+      const endpoint = "https://docs.google.com/forms/d/e/1FAIpQLSdawJBDbgSDOiQqrHfhbYpzZEHJspSsqgwvGuINb9PUCm7PWg/formResponse";
+      const dialog = document.querySelector<HTMLDialogElement>('#download-dialog');
+      const form = document.querySelector<HTMLFormElement>('#download-form');
+      const email = document.querySelector<HTMLInputElement>('#download-email');
+      const bookLabel = document.querySelector<HTMLElement>('#download-book');
+      const status = document.querySelector<HTMLElement>('#download-status');
+      const submit = document.querySelector<HTMLButtonElement>('#download-submit');
+      const cancel = document.querySelector<HTMLButtonElement>('#download-cancel');
+      const fallback = document.querySelector<HTMLAnchorElement>('#download-fallback');
+    
+      if (dialog && form && email && bookLabel && status && submit && cancel && fallback && typeof dialog.showModal === 'function') {
+        let selected: HTMLAnchorElement | null = null;
+        document.addEventListener('click', (event) => {
+          if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[data-book-download]') : null;
+          if (!link || link.origin !== location.origin || !link.dataset.bookTitle) return;
+          event.preventDefault();
+          selected = link;
+          form.reset();
+          bookLabel.textContent = link.dataset.bookTitle + ' · ' + link.dataset.bookDownload;
+          submit.textContent = 'Скачать ' + link.dataset.bookDownload;
+          fallback.href = link.href;
+          status.hidden = true;
+          fallback.hidden = true;
+          dialog.showModal();
+        });
+    
+        cancel.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('cancel', (event) => { if (submit.disabled) event.preventDefault(); });
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const link = selected;
+          if (!link || submit.disabled) return;
+          submit.disabled = true;
+          cancel.disabled = true;
+          status.textContent = 'Получаем файл…';
+          status.hidden = false;
+          fallback.hidden = true;
+          try {
+            const response = await fetch(link.href);
+            if (!response.ok || response.headers.get('Content-Type')?.includes('text/html')) throw new Error('Book unavailable');
+            const file = await response.blob();
+            if (file.size === 0) throw new Error('Empty book');
+            const objectUrl = URL.createObjectURL(file);
+            const save = document.createElement('a');
+            save.href = objectUrl;
+            save.download = decodeURIComponent(new URL(link.href).pathname.split('/').pop() || 'book');
+            document.body.append(save);
+            save.click();
+            save.remove();
+            window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    
+            const payload = new URLSearchParams({
+              "entry.2113018025": link.dataset.bookTitle || '',
+              "entry.1092059534": link.dataset.bookDownload || '',
+              "entry.253843836": email.value.trim(),
+              fvv: '1', pageHistory: '0',
+            });
+            void fetch(endpoint, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, body: payload }).catch(() => {});
+            dialog.close();
+          } catch {
+            status.textContent = 'Не удалось получить файл. Попробуйте ещё раз или воспользуйтесь прямой ссылкой.';
+            fallback.hidden = false;
+          } finally {
+            submit.disabled = false;
+            cancel.disabled = false;
+          }
+        });
+      }
+    </script>
   </body>
 </html>
