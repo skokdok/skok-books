@@ -29,15 +29,23 @@ async function card(filename, covers) {
     .composite(composite).png().toFile(resolve(ogDir, filename));
 }
 
+const catalogCovers = [];
 for (const folder of await readdir(bookDir, { withFileTypes: true })) {
   if (!folder.isDirectory()) continue;
   const source = await readFile(resolve(bookDir, folder.name, 'index.md'), 'utf8');
   const frontmatter = source.match(/^(?:\uFEFF)?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
   if (!frontmatter) throw new Error(`В ${folder.name}/index.md отсутствует блок с данными книги`);
-  const { cover } = parse(frontmatter[1]);
-  await card(folder.name + '.png', [await rasterCover(coverFile(cover))]);
+  const { cover, order } = parse(frontmatter[1]);
+  const image = await rasterCover(coverFile(cover));
+  catalogCovers.push({ order, image });
+  await card(folder.name + '.png', [image]);
 }
-await card('home.png', await Promise.all(['okna', 'sad'].map((cover) => rasterCover(coverFile(cover)))));
+const featuredCovers = catalogCovers.sort((a, b) => a.order - b.order).slice(0, 2).map(({ image }) => image);
+if (featuredCovers.length > 0) {
+  await card('home.png', featuredCovers);
+} else {
+  await card('home.png', await Promise.all(['okna', 'sad'].map((cover) => rasterCover(coverFile(cover)))));
+}
 
 const favicon = resolve(publicDir, 'favicon.svg');
 await sharp(favicon).resize(180, 180).png().toFile(resolve(publicDir, 'apple-touch-icon.png'));
