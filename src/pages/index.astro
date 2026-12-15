@@ -30,7 +30,15 @@ const schema = {
               <h3>{book.data.title}</h3>
               <ul class="meta"><li>{book.data.genre}</li><li>{book.data.year}</li></ul>
               <p>{description(book.body)}</p>
-              <a class="btn" href={url(bookPath(book.id))} aria-label={`О книге «${book.data.title}»`}>О книге</a>
+              <div class="btns">
+                {book.data.status === 'published' && book.data.epub && (
+                  <a class="btn main" href={url(book.data.epub)} download>Скачать EPUB</a>
+                )}
+                {book.data.status === 'published' && book.data.pdf && (
+                  <a class="btn" href={url(book.data.pdf)} download>Скачать PDF</a>
+                )}
+                <a class="btn" href={url(bookPath(book.id))} aria-label={`О книге «${book.data.title}»`}>О книге</a>
+              </div>
             </div>
           </article>
         ))}
