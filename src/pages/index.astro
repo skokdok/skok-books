@@ -38,6 +38,7 @@ const schema = {
                   <a class="btn" href={url(book.data.pdf)} download>Скачать PDF</a>
                 )}
                 <a class="btn" href={url(bookPath(book.id))} aria-label={`О книге «${book.data.title}»`}>О книге</a>
+                <a class="btn" href={url(bookPath(book.id) + '#review')}>Оставить отзыв</a>
               </div>
             </div>
           </article>
