@@ -14,6 +14,7 @@ const book = defineCollection({
     status: z.enum(['soon', 'published']),
     cover: z.union([z.enum(['okna', 'sad']), localFile]),
     pdf: z.union([z.literal(''), localFile]).optional(),
+    epub: z.union([z.literal(''), localFile]).optional(),
     order: z.number().int(),
   }),
 });
