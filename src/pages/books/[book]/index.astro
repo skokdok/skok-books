@@ -35,8 +35,8 @@ const schema = {
         <Content />
         <div class="btns">
           {chapters.length > 0 && <a class="btn main" href={url(bookPath(chapters[0].id))}>Начать читать</a>}
-          {epub && <a class="btn" href={url(epub)} download>Скачать EPUB</a>}
-          {pdf && <a class="btn" href={url(pdf)} download>Скачать PDF</a>}
+          {epub && <a class="btn" href={url(epub)} download data-book-download="EPUB" data-book-title={book.data.title}>Скачать EPUB</a>}
+          {pdf && <a class="btn" href={url(pdf)} download data-book-download="PDF" data-book-title={book.data.title}>Скачать PDF</a>}
         </div>
         {chapters.length === 0 && !pdf && !epub && <p class="availability">Текст скоро появится</p>}
       </div>
