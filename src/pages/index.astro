@@ -32,10 +32,10 @@ const schema = {
               <p>{description(book.body)}</p>
               <div class="btns">
                 {book.data.status === 'published' && book.data.epub && (
-                  <a class="btn main" href={url(book.data.epub)} download>Скачать EPUB</a>
+                  <a class="btn main" href={url(book.data.epub)} download data-book-download="EPUB" data-book-title={book.data.title}>Скачать EPUB</a>
                 )}
                 {book.data.status === 'published' && book.data.pdf && (
-                  <a class="btn" href={url(book.data.pdf)} download>Скачать PDF</a>
+                  <a class="btn" href={url(book.data.pdf)} download data-book-download="PDF" data-book-title={book.data.title}>Скачать PDF</a>
                 )}
                 <a class="btn" href={url(bookPath(book.id))} aria-label={`О книге «${book.data.title}»`}>О книге</a>
                 <a class="btn" href={url(bookPath(book.id) + '#review')}>Оставить отзыв</a>
