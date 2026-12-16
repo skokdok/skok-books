@@ -157,5 +157,115 @@ const ogImage = absolute(image, Astro.site!);
         });
       }
     </script>
+    <dialog id="book-review-dialog" aria-labelledby="book-review-heading">
+      <button type="button" class="review-close" aria-label="Закрыть форму отзыва">×</button>
+      <div class="review-header">
+        <h2 id="book-review-heading">Оставить отзыв</h2>
+        <p id="review-book-title"></p>
+      </div>
+      <form id="book-review-form" method="post" action="https://docs.google.com/forms/d/e/1FAIpQLSea9e7Ckxts7KL1eF_siqo8JJrF_TS91ZM5l-JMYEMrw0jviQ/formResponse?embedded=true" target="book-review-receipt">
+        <input type="hidden" name="entry.1154929823" id="review-book-input" />
+        <input type="hidden" name="fvv" value="1" />
+        <input type="hidden" name="pageHistory" value="0" />
+        <label for="review-text">Ваш отзыв</label>
+        <textarea name="entry.1988077199" id="review-text" rows="5" maxlength="5000" placeholder="Расскажите, что вам запомнилось" required autofocus></textarea>
+        <label for="review-name">Ваше имя <span>(необязательно)</span></label>
+        <input name="entry.2138367865" id="review-name" maxlength="120" autocomplete="given-name" />
+        <p class="review-note">Отзыв получат авторы книги.</p>
+        <button class="btn main review-submit" type="submit">Отправить отзыв</button>
+      </form>
+      <section id="review-result" hidden aria-labelledby="review-result-heading">
+        <h3 id="review-result-heading" tabindex="-1">Подтверждение отправки</h3>
+        <p id="review-progress" role="status">Отправляем отзыв…</p>
+        <iframe name="book-review-receipt" title="Ответ на отправку отзыва" referrerpolicy="no-referrer" hidden></iframe>
+      </section>
+    </dialog>
+    <style>
+      #book-review-dialog { width: min(calc(100% - 1.5rem), 34rem); max-height: calc(100dvh - 1.5rem); padding: 0; overflow: auto; border: 1px solid var(--line); border-radius: 1.1rem; background: var(--bg); color: var(--ink); box-shadow: 0 20px 80px #071c14a8; }
+      #book-review-dialog::backdrop { background: #0b211bd6; }
+      .review-header { padding: 1.65rem 4rem 1.3rem 1.5rem; background: radial-gradient(ellipse at top right, #2a5544, transparent 75%), #142e27; border-bottom: 2px solid #bc9b60; color: #f7f0e4; }
+      .review-header h2 { margin: 0; color: inherit; font-size: clamp(2rem, 7vw, 2.7rem); line-height: 1; }
+      .review-header p { margin: .65rem 0 0; color: #efd7ab; }
+      .review-close { position: absolute; inset: .65rem .65rem auto auto; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #e7d8b366; border-radius: 50%; background: transparent; color: #f7f0e4; font: 1.7rem/1 inherit; font-size: 1.55rem; cursor: pointer; }
+      #book-review-form, #review-result { padding: 1.25rem 1.5rem 1.5rem; }
+      #book-review-form label { display: block; margin-bottom: .35rem; font-weight: 600; }
+      #book-review-form label span, .review-note { color: var(--mute); font-size: .88rem; }
+      #review-name, #review-text { display: block; width: 100%; box-sizing: border-box; margin: 0 0 .95rem; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: .55rem; color: inherit; background: var(--bg2); font: inherit; }
+      #review-text { resize: vertical; min-height: 6rem; }
+      .review-note { margin: 0 0 .85rem; }
+      .review-submit { min-height: 44px; cursor: pointer; }
+      #book-review-dialog :focus-visible { outline: 2px solid #b17638; outline-offset: 3px; }
+      #review-result h3 { font-size: 1.75rem; margin: 0 0 .6rem; }
+      #review-result iframe:not([hidden]) { display: block; width: 100%; height: 15rem; border: 1px solid var(--line); border-radius: .55rem; background: #fff; }
+      [hidden]#book-review-form, [hidden]#review-result { display: none; }
+    </style>
+    <script>
+      const reviewDialog = document.querySelector<HTMLDialogElement>('#book-review-dialog');
+      const reviewForm = document.querySelector<HTMLFormElement>('#book-review-form');
+      const reviewBook = document.querySelector<HTMLInputElement>('#review-book-input');
+      const reviewTitle = document.querySelector('#review-book-title');
+      const reviewText = document.querySelector<HTMLTextAreaElement>('#review-text');
+      const reviewResult = document.querySelector<HTMLElement>('#review-result');
+      const reviewProgress = document.querySelector<HTMLElement>('#review-progress');
+      const reviewReceipt = document.querySelector<HTMLIFrameElement>('iframe[name="book-review-receipt"]');
+
+      if (reviewDialog && reviewForm && reviewBook && reviewTitle && reviewText && reviewResult && reviewProgress && reviewReceipt && typeof reviewDialog.showModal === 'function') {
+        const selectors = 'a[href$="#review"], #review summary';
+        document.querySelectorAll(selectors).forEach((trigger) => trigger.setAttribute('aria-haspopup', 'dialog'));
+        let sending = false;
+        let bookTitle = '';
+        function openReview(title: string) {
+          if (!reviewDialog || !reviewForm || !reviewBook || !reviewTitle || !reviewText || !reviewResult || !reviewProgress || !reviewReceipt || reviewDialog.open) return;
+          if (bookTitle !== title || reviewForm.hidden) {
+            reviewForm.reset();
+            reviewText.setCustomValidity('');
+          }
+          bookTitle = title;
+          reviewBook.value = title;
+          reviewTitle.textContent = '«' + title + '»';
+          reviewResult.hidden = true;
+          reviewProgress.hidden = false;
+          reviewReceipt.hidden = true;
+          reviewForm.hidden = false;
+          sending = false;
+          reviewDialog.showModal();
+        }
+        document.addEventListener('click', (event) => {
+          if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          const trigger = event.target instanceof Element ? event.target.closest(selectors) : null;
+          if (!trigger) return;
+          const title = (trigger.closest('article')?.querySelector('h3') ?? document.querySelector('main h1'))?.textContent?.trim();
+          if (!title) return;
+          event.preventDefault();
+          openReview(title);
+        });
+        if (location.hash === '#review' && document.querySelector('#review summary')) {
+          const title = document.querySelector('main h1')?.textContent?.trim();
+          if (title) openReview(title);
+        }
+        reviewDialog.querySelector('.review-close')?.addEventListener('click', () => reviewDialog.close());
+        reviewText.addEventListener('input', () => reviewText.setCustomValidity(''));
+        reviewForm.addEventListener('submit', (event) => {
+          if (sending || !reviewText.value.trim()) {
+            event.preventDefault();
+            if (!sending) {
+              reviewText.setCustomValidity('Напишите отзыв.');
+              reviewText.reportValidity();
+            }
+            return;
+          }
+          sending = true;
+          reviewText.value = reviewText.value.trim();
+          reviewForm.hidden = true;
+          reviewResult.hidden = false;
+          reviewResult.querySelector('h3')?.focus();
+        });
+        reviewReceipt.addEventListener('load', () => {
+          if (!sending) return;
+          reviewProgress.hidden = true;
+          reviewReceipt.hidden = false;
+        });
+      }
+    </script>
   </body>
 </html>
