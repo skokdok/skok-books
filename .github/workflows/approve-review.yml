@@ -1,0 +1,65 @@
+name: Одобрить отзыв
+on:
+  workflow_dispatch:
+    inputs:
+      book:
+        description: «Книга — okna (Окна с видом на жизнь), sad (Сад) или код новой книги»
+        required: true
+        type: string
+      name:
+        description: Имя для публикации (можно оставить пустым)
+        required: false
+        type: string
+      review:
+        description: Текст одобренного отзыва для публикации
+        required: true
+        type: string
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: approve-book-review
+  cancel-in-progress: false
+jobs:
+  approve:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Сохранить одобренный отзыв
+        env:
+          REVIEW_BOOK: ${{ inputs.book }}
+          REVIEW_NAME: ${{ inputs.name }}
+          REVIEW_TEXT: ${{ inputs.review }}
+        run: |
+          node --input-type=module <<'NODE'
+          import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+          const book = process.env.REVIEW_BOOK.trim();
+          const name = process.env.REVIEW_NAME.trim();
+          const text = process.env.REVIEW_TEXT.trim();
+          if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(book) || !existsSync('src/content/books/' + book + '/index.md')) {
+            throw new Error('Проверьте код книги. Для «Окон» введите okna, для «Сада» — sad.');
+          }
+          if (!text || text.length > 5000 || name.length > 120) throw new Error('Проверьте длину имени и текста отзыва.');
+          const directory = 'src/content/reviews';
+          const file = directory + '/' + book + '.json';
+          const reviews = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [];
+          if (reviews.some(review => review.text === text && review.name === name)) process.exit(0);
+          const date = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Kyiv'}).format(new Date());
+          reviews.unshift({name, text, date});
+          mkdirSync(directory, {recursive: true});
+          writeFileSync(file, JSON.stringify(reviews, null, 2) + '\n');
+          NODE
+      - name: Сохранить в GitHub и опубликовать сайт
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ -n "$(git status --porcelain -- src/content/reviews)" ]]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- src/content/reviews
+            git commit -m 'Publish an approved book review'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+          gh workflow run deploy.yml --ref main
