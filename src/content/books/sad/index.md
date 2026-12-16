@@ -4,7 +4,7 @@ author: yuri
 year: 2026
 genre: "Трилогия"
 status: soon
-cover: "/covers/sad-book-one.png"
+cover: "/covers/sad-book-1-cover-2026.png"
 order: 2
 ---
 
