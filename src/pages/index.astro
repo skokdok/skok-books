@@ -31,9 +31,9 @@ const schema = {
       <div class="library-list">
         {shelf.map(({ book, author, Content }) => (
           <article class="library-book" id={book.id}>
-            <a class="shelf-cover" href={url(bookPath(book.id))} aria-label={`Открыть «${book.data.title}»`}>
+            <button type="button" class="shelf-cover" aria-label={`Увеличить обложку «${book.data.title}»`}>
               <Cover cover={book.data.cover} title={book.data.title} />
-            </a>
+            </button>
             <div class="shelf-copy">
               <p class="who">{author.data.name}</p>
               <h3>{book.data.title}</h3>
@@ -50,7 +50,7 @@ const schema = {
               </div>
             </div>
             <details class="library-annotation">
-              <summary>Аннотация</summary>
+              <summary>О чём книга</summary>
               <div><Content /></div>
             </details>
           </article>
@@ -118,7 +118,7 @@ const schema = {
     background: var(--bg);
     box-shadow: 0 12px 32px rgba(18, 40, 33, .07);
   }
-  .shelf-cover { display: block; border-radius: .45rem; }
+  .shelf-cover { display: block; min-width: 0; padding: 0; border: 0; border-radius: .45rem; background: transparent; }
   .library-book :global(.cover) { display: block; width: 100%; margin: 0; transform: none; }
   .shelf-copy { min-width: 0; }
   .library-book h3 { margin: 0 0 .65rem; font-size: clamp(1.55rem, 2.9vw, 2.65rem); line-height: 1.04; letter-spacing: -.025em; overflow-wrap: break-word; }
