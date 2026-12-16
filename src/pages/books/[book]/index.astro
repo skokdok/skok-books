@@ -9,6 +9,10 @@ export async function getStaticPaths() {
 }
 const { book, author, chapters } = Astro.props;
 const { Content } = await render(book);
+type ApprovedReview = { name: string; text: string; date: string };
+const approvedFiles = import.meta.glob<ApprovedReview[]>('../../../content/reviews/*.json', { eager: true, import: 'default' });
+const approvedReviews = approvedFiles[`../../../content/reviews/${book.id}.json`] ?? [];
+const reviewDate = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const path = bookPath(book.id);
 const reviewUrl = new URL("https://docs.google.com/forms/d/e/1FAIpQLSea9e7Ckxts7KL1eF_siqo8JJrF_TS91ZM5l-JMYEMrw0jviQ/viewform");
 reviewUrl.searchParams.set("entry.1154929823", book.data.title);
@@ -51,8 +55,21 @@ const schema = {
       </section>
     )}
   </section>
-  <section class="band" id="review" aria-label="Отзыв о книге">
+  <section class="band" id="review" aria-labelledby="book-reviews-title">
     <div class="wrap">
+      <h2 id="book-reviews-title">Отзывы читателей</h2>
+      {approvedReviews.length ? (
+        <ul class="approved-reviews">
+          {approvedReviews.map(({ name, text, date }) => (
+            <li>
+              <figure class="approved-review">
+                <blockquote>{text}</blockquote>
+                <figcaption><span>{name || 'Читатель'}</span><time datetime={date}>{reviewDate.format(new Date(date))}</time></figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      ) : <p class="review-empty">Здесь появятся отзывы после одобрения авторами.</p>}
       <details>
         <summary class="btn">Оставить отзыв</summary>
         <iframe src={reviewUrl.href + '&embedded=true'} title={"Отзыв о книге «" + book.data.title + "»"} loading="lazy" width="100%" height="820" style="border:0; margin-top:16px;"></iframe>
@@ -76,3 +93,14 @@ if (contents) {
   } catch {}
 }
 </script>
+
+<style>
+  #review { scroll-margin-top: 5rem; border-top: 1px solid var(--line); }
+  #review h2 { margin: 0 0 1rem; }
+  .review-empty { margin: 0 0 1.1rem; color: var(--mute); }
+  .approved-reviews { display: grid; gap: 1rem; list-style: none; margin: 0 0 1.5rem; padding: 0; max-width: 52rem; }
+  .approved-review { margin: 0; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--line); border-inline-start: 3px solid var(--acc); border-radius: .6rem; background: var(--bg); }
+  .approved-review blockquote { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+  .approved-review figcaption { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; margin-top: .85rem; font-weight: 600; }
+  .approved-review time { color: var(--mute); font-size: .875rem; font-weight: 400; }
+</style>
