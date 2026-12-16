@@ -4,7 +4,7 @@ author: yulia
 year: 2026
 genre: "Роман в историях"
 status: published
-cover: "/covers/okna-cover.jpg"
+cover: "/covers/okna-cover-2026.png"
 epub: "/files/okna-ru.epub"
 pdf: "/files/okna-ru.pdf"
 order: 1
