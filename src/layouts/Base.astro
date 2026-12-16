@@ -269,19 +269,19 @@ const ogImage = absolute(image, Astro.site!);
     </script>
     <dialog id="cover-viewer" aria-label="Просмотр обложки">
       <button type="button" class="cover-viewer-close" aria-label="Закрыть обложку" autofocus>×</button>
-      <div class="cover-viewer-media"></div>
+      <button type="button" class="cover-viewer-media" aria-label="Уменьшить обложку"></button>
     </dialog>
     <style is:global>
       .shelf-cover[aria-haspopup="dialog"], .book-cover-zoom { cursor: zoom-in; }
       .book-cover-zoom { display: block; width: 100%; min-width: 0; align-self: start; padding: 0; border: 0; background: none; text-align: inherit; }
-      #cover-viewer { position: fixed; inset: 0; box-sizing: border-box; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 3.25rem 1rem 1rem; background: #0b1916f7; }
+      #cover-viewer { position: fixed; inset: 0; box-sizing: border-box; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 3.25rem 1rem 1rem; background: transparent; }
       #cover-viewer[open] { display: grid; place-items: center; }
-      #cover-viewer::backdrop { background: #0b1916; }
+      #cover-viewer::backdrop { background: transparent; }
       html:has(#cover-viewer[open]) { overflow: hidden; }
-      .cover-viewer-media { display: contents; }
+      .cover-viewer-media { display: block; min-width: 0; max-width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-out; }
       .cover-viewer-media > :is(img, svg) { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 4.25rem); object-fit: contain; box-shadow: 0 12px 40px #0006; }
       .cover-viewer-close { position: absolute; z-index: 1; inset-block-start: max(.45rem, env(safe-area-inset-top)); inset-inline-end: .55rem; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #d7c8ad80; border-radius: 50%; color: #f7f0e4; background: #173329; font: 1.65rem/1 sans-serif; cursor: pointer; }
-      .book-cover-zoom:focus-visible, .cover-viewer-close:focus-visible { outline: 2px solid #d5b579; outline-offset: 3px; }
+      .book-cover-zoom:focus-visible, .cover-viewer-media:focus-visible, .cover-viewer-close:focus-visible { outline: 2px solid #d5b579; outline-offset: 3px; }
     </style>
     <script>
       const coverViewer = document.querySelector<HTMLDialogElement>('#cover-viewer');
@@ -314,6 +314,7 @@ const ogImage = absolute(image, Astro.site!);
             coverViewer.showModal();
           });
         });
+        coverStage.addEventListener('click', () => coverViewer.close());
         coverClose.addEventListener('click', () => coverViewer.close());
         coverViewer.addEventListener('click', (event) => {
           if (event.target === coverViewer) coverViewer.close();
