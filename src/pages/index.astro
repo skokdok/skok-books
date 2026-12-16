@@ -1,7 +1,6 @@
 ---
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
 import Cover from '../components/Cover.astro';
 import { absolute, bookPath, library, url } from '../site';
 const { authors, books } = await library();
@@ -15,21 +14,30 @@ const schema = {
 };
 ---
 <Base title="Книги Юрия и Юлии Скок" description="Авторская библиотека Юрия и Юлии Скок. «Окна с видом на жизнь», «Сад» и новые книги." schema={schema}>
-  <Hero />
   <section class="band books library-shelf" id="books" aria-labelledby="books-title">
     <div class="wrap">
       <div class="head">
-        <h2 id="books-title">Наши книги</h2>
+        <h1 id="books-title">Наши книги</h1>
+        <svg class="shelf-ornament" viewBox="0 0 380 128" fill="none" aria-hidden="true" focusable="false">
+          <defs><linearGradient id="feather-tint" x1="232" y1="105" x2="349" y2="14" gradientUnits="userSpaceOnUse"><stop stop-color="#8e653b"/><stop offset="1" stop-color="#d5b579"/></linearGradient></defs>
+          <path d="M8 101c32-18 63-24 98-15 25 6 44 18 71 14 25-4 39-16 32-25-6-7-25-2-20 7 8 17 75 22 119 9 26-8 41-24 35-33-9-12-43 0-40 16 5 21 44 29 69 24" stroke="currentColor" opacity=".44"/>
+          <path d="M225 98c24-22 35-44 58-60 19-14 45-21 77-27-13 16-20 30-35 47l-17 5 11 1c-17 18-38 25-62 22l10-9-23 10z" fill="url(#feather-tint)" opacity=".92"/>
+          <path d="M219 108c36-41 83-69 135-94m-93 58 10-24m2 16 36 1m-17-14 13-22m1 15 24 1m-12-9 11-13" stroke="#634831" stroke-linecap="round" opacity=".75"/>
+          <path d="M209 91h23v7c0 4 3 6 7 9l3 11c1 4-2 7-6 7h-31c-4 0-7-3-6-7l3-11c4-3 7-5 7-9z" fill="#17362d" stroke="#a78452" stroke-width="1.5"/>
+          <rect x="207" y="87" width="27" height="6" rx="2" fill="#a78452"/><path d="M204 114h33m-30 5h27" stroke="#d2b17a" stroke-linecap="round" opacity=".7"/>
+          <path d="M167 111c-1-3 3-6 4-8 1 3 3 5 3 7a3.5 3.5 0 0 1-7 1z" fill="currentColor" opacity=".65"/>
+        </svg>
       </div>
       <div class="library-list">
         {shelf.map(({ book, author, Content }) => (
           <article class="library-book" id={book.id}>
-            <Cover cover={book.data.cover} title={book.data.title} />
-            <div>
+            <a class="shelf-cover" href={url(bookPath(book.id))} aria-label={`Открыть «${book.data.title}»`}>
+              <Cover cover={book.data.cover} title={book.data.title} />
+            </a>
+            <div class="shelf-copy">
               <p class="who">{author.data.name}</p>
               <h3>{book.data.title}</h3>
               <ul class="meta"><li>{book.data.genre}</li><li>{book.data.year}</li></ul>
-              <div class="library-annotation"><Content /></div>
               <div class="btns">
                 {book.data.status === 'published' && book.data.epub && (
                   <a class="btn main" href={url(book.data.epub)} download data-book-download="EPUB" data-book-title={book.data.title}>Скачать EPUB</a>
@@ -41,14 +49,29 @@ const schema = {
                 <a class="btn" href={url(bookPath(book.id) + '#review')}>Оставить отзыв</a>
               </div>
             </div>
+            <details class="library-annotation">
+              <summary>Аннотация</summary>
+              <div><Content /></div>
+            </details>
           </article>
         ))}
       </div>
     </div>
   </section>
-  <section class="band library-authors" id="authors" aria-labelledby="authors-title">
-    <div class="wrap">
-      <div class="head"><h2 id="authors-title">Об авторах</h2></div>
+  <section class="library-authors" id="authors" aria-labelledby="authors-title">
+    <div class="author-intro">
+      <div class="wrap author-intro-inner">
+        <div>
+          <h2 id="authors-title">Юрий и Юлия Скок</h2>
+          <p>Здесь мы публикуем наши книги — наш взгляд на мир, выдуманный и реальный.</p>
+        </div>
+        <div class="author-portraits">
+          <img src="https://skok2u.com/doctors/yuriy-skok-profile-600.webp" srcset="https://skok2u.com/doctors/yuriy-skok-profile-360.webp 360w, https://skok2u.com/doctors/yuriy-skok-profile-600.webp 600w" sizes="(max-width: 760px) 42vw, 215px" alt="Юрий Скок" width="600" height="750" loading="lazy" decoding="async" />
+          <img src="https://skok2u.com/doctors/yulia-skok-20261028-600.webp" srcset="https://skok2u.com/doctors/yulia-skok-20261028-360.webp 360w, https://skok2u.com/doctors/yulia-skok-20261028-600.webp 600w" sizes="(max-width: 760px) 42vw, 215px" alt="Юлия Скок" width="600" height="901" loading="lazy" decoding="async" />
+        </div>
+      </div>
+    </div>
+    <div class="wrap author-bios">
       <div class="authors">
         {profiles.map(({ author, Content }) => (
           <article class="author" id={`author-${author.id}`}>
@@ -62,36 +85,72 @@ const schema = {
 </Base>
 
 <style>
-  .library-shelf > .wrap, .library-authors > .wrap { max-width: 1120px; }
-  .library-shelf .head, .library-authors .head { margin-bottom: clamp(1.5rem, 3.4vw, 2.75rem); }
-  .library-shelf .head h2, .library-authors .head h2 { font-size: clamp(2.25rem, 4.2vw, 3.5rem); letter-spacing: -.025em; }
-  .library-shelf { padding-block: clamp(2.5rem, 6vw, 5.5rem); }
-  .library-list { display: grid; gap: clamp(1.15rem, 3vw, 2rem); }
+  .library-shelf {
+    padding-block: clamp(1.7rem, 4vw, 3.5rem) clamp(2.8rem, 6vw, 5rem);
+    background: radial-gradient(ellipse at 80% 0, rgba(177, 135, 76, .13), transparent 52%), var(--bg2, var(--bg));
+  }
+  .library-shelf > .wrap, .author-intro-inner, .author-bios { max-width: 1240px; }
+  .library-shelf .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: clamp(1rem, 3vw, 2rem);
+    padding-bottom: .8rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .library-shelf h1, .author-intro h2 {
+    margin: 0;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: .98;
+    letter-spacing: -.04em;
+  }
+  .shelf-ornament { width: min(40%, 340px); height: auto; color: var(--accent, #986538); overflow: visible; }
+  .library-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.65rem, 2vw, 1.5rem); align-items: start; }
   .library-book {
     display: grid;
-    grid-template-columns: minmax(0, 235px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1fr);
     align-items: start;
-    gap: clamp(1.25rem, 5vw, 4rem);
-    padding: clamp(1.2rem, 4vw, 2.5rem);
+    gap: clamp(.8rem, 1.8vw, 1.5rem);
+    padding: clamp(.8rem, 2.2vw, 1.55rem);
     border: 1px solid var(--line);
-    border-radius: 1.15rem;
+    border-radius: 1rem;
     background: var(--bg);
+    box-shadow: 0 12px 32px rgba(18, 40, 33, .07);
   }
-  .library-book :global(.cover) { width: 100%; }
-  .library-book h3 { font-size: clamp(1.9rem, 4vw, 3rem); letter-spacing: -.035em; margin: 0 0 .7rem; }
-  .library-book .who { margin-bottom: .25rem; }
-  .library-annotation { max-width: 65ch; }
-  .library-annotation :global(p) { margin: 0 0 .9rem; line-height: 1.7; }
+  .shelf-cover { display: block; border-radius: .45rem; }
+  .library-book :global(.cover) { display: block; width: 100%; margin: 0; transform: none; }
+  .shelf-copy { min-width: 0; }
+  .library-book h3 { margin: 0 0 .65rem; font-size: clamp(1.55rem, 2.9vw, 2.65rem); line-height: 1.04; letter-spacing: -.025em; overflow-wrap: break-word; }
+  .library-book .who { margin: 0 0 .38rem; }
+  .library-book .meta { gap: .35rem; margin-bottom: 0; }
+  .library-book .btns { margin-top: 1rem; gap: .4rem; flex-wrap: wrap; }
+  .library-book .btn { padding: .6rem .8rem; min-height: 44px; font-size: .82rem; text-align: center; justify-content: center; }
+  .library-annotation { grid-column: 1 / -1; border-top: 1px solid var(--line); }
+  .library-annotation summary { display: list-item; cursor: pointer; padding: .75rem 0 0; font-weight: 650; }
+  .library-annotation > div { padding-top: .65rem; }
+  .library-annotation :global(p) { margin: 0 0 .65rem; line-height: 1.6; }
   .library-annotation :global(p:last-child) { margin-bottom: 0; }
-  .library-book .btns { margin-top: 1.5rem; gap: .5rem; }
-  .library-book .btn { padding-inline: 1rem; }
-  .library-authors { border-top: 1px solid var(--line); }
-  .library-authors .author { padding-block: 1.5rem; }
-  @media (max-width: 800px) {
-    .library-book { grid-template-columns: minmax(0, 160px) minmax(0, 1fr); }
+  .author-intro { background: #142e27; color: #f7f0e4; padding-block: clamp(2rem, 5vw, 4.5rem); }
+  .author-intro h2 { color: inherit; font-size: clamp(2.35rem, 4vw, 3.65rem); }
+  .author-intro p { max-width: 38ch; margin: 1rem 0 0; color: #e1e4d9; line-height: 1.65; }
+  .author-intro-inner { display: grid; grid-template-columns: 1.2fr minmax(0, 430px); align-items: center; gap: clamp(1.25rem, 5vw, 4rem); }
+  .author-portraits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .author-portraits img { width: 100%; height: auto; display: block; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 33%; border: 1px solid #ad9467; border-radius: .65rem; }
+  .author-bios { padding-block: clamp(1.5rem, 4vw, 3rem); }
+  .library-authors .author { padding-block: 1.25rem; }
+  @media (max-width: 900px) {
+    .library-book { grid-template-columns: minmax(0, 1fr); }
+    .shelf-cover { width: min(100%, 230px); margin-inline: auto; }
   }
-  @media (max-width: 560px) {
-    .library-book { grid-template-columns: 1fr; }
-    .library-book :global(.cover) { max-width: 155px; }
+  @media (max-width: 650px) {
+    .library-shelf h1 { font-size: clamp(2.1rem, 9vw, 3.45rem); }
+    .library-book { padding: .55rem; border-radius: .75rem; }
+    .library-book h3 { font-size: clamp(1.32rem, 5.3vw, 1.8rem); }
+    .library-book .meta li { font-size: .72rem; padding: .25rem .45rem; }
+    .library-book .btns { display: grid; }
+    .library-book .btn { padding-inline: .3rem; }
+    .library-annotation { font-size: .85rem; overflow-wrap: anywhere; }
+    .author-intro-inner { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
