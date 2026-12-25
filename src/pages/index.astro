@@ -13,7 +13,7 @@ const schema = {
   })),
 };
 ---
-<Base title="Книги Юрия и Юлии Скок" description="Авторская библиотека Юрия и Юлии Скок. «Окна с видом на жизнь», «Сад» и новые книги." schema={schema}>
+<Base title="Книги Юрия и Юлии Скок" description="Авторская библиотека Юрия и Юлии Скок. Аннотации книг, сведения об авторах и отзывы читателей." schema={schema}>
   <section class="band books library-shelf" id="books" aria-labelledby="books-title">
     <div class="wrap">
       <div class="head">
@@ -107,6 +107,7 @@ const schema = {
   }
   .shelf-ornament { width: min(40%, 340px); height: auto; color: var(--accent, #986538); overflow: visible; }
   .library-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.65rem, 2vw, 1.5rem); align-items: start; }
+  .library-book:only-child { grid-column: 1 / -1; width: min(100%, 620px); justify-self: center; }
   .library-book {
     display: grid;
     grid-template-columns: minmax(0, .82fr) minmax(0, 1fr);
